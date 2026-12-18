@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff7e4">
+<title>随手抛 · 抛个硬币做决定</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='gold' stroke='black' stroke-width='3'/%3E%3Cpath d='M13 12v6m13-6v6M10 23q10 15 20 0' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--paper:#fff7e4;--ink:#231e1a;--muted:#685d52;--gold:#ffcf32;--violet:#bfa6ff;--orange:#ff7147;--ivory:#fffdf5;--line:2.5px solid var(--ink);--shadow:3px 4px 0 var(--ink);--gutter:clamp(18px,5.6vw,38px)}
+body{margin:0;background-color:var(--paper);background-image:radial-gradient(#a1804730 .9px,transparent 1px);background-size:19px 19px;color:var(--ink);font:16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(env(safe-area-inset-right),var(--gutter)) env(safe-area-inset-bottom) max(env(safe-area-inset-left),var(--gutter))}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .14s,background-color .18s,box-shadow .14s;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid #5846dc;outline-offset:4px}
+button:active{transform:scale(.97)}
+button:disabled{cursor:default}
+svg{display:block;overflow:visible;pointer-events:none}
+.defs{position:absolute}
+.icon{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+header,nav,.brand,.foot,.row,.choice span,#mode,.primary,.round,.close{display:flex;align-items:center;justify-content:space-between}
+header{width:min(100%,1056px);margin:clamp(14px,3svh,36px) auto 0}
+.brand{gap:4px;transform:skewX(-6deg)}
+.brand svg:first-child{width:43px}
+.brand svg+svg{width:74px}
+nav{gap:13px}
+.round,.close{justify-content:center;width:44px;height:44px;border-radius:100%}
+.round{background:var(--ivory);border:2px solid;box-shadow:2px 2px var(--ink)}
+.round:active,.choice:active,.primary:active{transform:translate(2px,3px);box-shadow:1px 1px var(--ink)}
+main{margin:auto;display:flex;flex-direction:column;align-items:center;width:min(100%,430px);padding:clamp(24px,4svh,55px) 0 clamp(14px,4svh,46px)}
+.heading{text-align:center;width:100%;position:relative}
+h1,p,h2{margin:0}
+h1{display:grid;place-items:center;min-width:0;grid-template-columns:minmax(0,1fr);min-height:clamp(40px,5.7svh,55px);line-height:1.16}
+#initial{position:relative;width:min(86%,36svh,352px);transform:skewX(-6deg)}
+#initial svg:first-child{width:100%}
+.underline{position:absolute;right:2%;bottom:-14%;width:51%;z-index:-1;transform:rotate(-2deg)}
+#answer{font-size:clamp(32px,5.5svh,54px);font-weight:950;overflow-wrap:anywhere;max-width:100%;transform:rotate(-2deg);text-decoration:underline var(--orange) 6px;text-underline-offset:3px;text-decoration-skip-ink:none;-webkit-text-stroke:.8px}
+#answer.long{font-size:25px}
+#hint{font-size:clamp(14px,3.8vw,16px);color:var(--muted);font-weight:550;letter-spacing:.04em;margin-top:clamp(12px,1.9svh,20px)}
+.stage{display:block;position:relative;width:min(111%,48svh,470px);aspect-ratio:400/314;margin:clamp(10px,2.2svh,28px) 0 clamp(12px,2.6svh,30px);touch-action:pan-x pinch-zoom;border-radius:38%;flex:none}
+.stage:active{transform:none}
+.scene,#float,#coin,.face{position:absolute;inset:0;width:100%;height:100%}
+#float{inset:6.5% 19% auto;width:62%;height:auto;aspect-ratio:1;animation:bob 3.8s ease-in-out infinite;perspective:1100px}
+#coin{transform-style:preserve-3d}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(3px)}
+.face.tail{transform:rotateX(180deg) translateZ(3px)}
+#shade{transform-origin:203px 289px;animation:shade 3.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3.5%)}}
+@keyframes shade{50%{transform:scaleX(.82)}}
+.controls{width:100%}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(13px,4vw,20px)}
+.choice{display:flex;flex-direction:column;text-align:left;border:var(--line);border-radius:18px;background:var(--ivory);padding:clamp(10px,1.55svh,16px) clamp(12px,4vw,20px);box-shadow:var(--shadow);gap:5px}
+.choice span{width:100%;font-size:14px;font-weight:700;gap:6px}
+.choice svg:first-child{width:26px;height:26px;fill:var(--gold)}
+.choice+.choice svg:first-child{fill:var(--violet)}
+.choice .icon{margin-left:auto;width:17px;height:17px}
+.choice strong{display:block;font-size:clamp(22px,3.2svh,30px);line-height:1.4;font-weight:900;width:100%;overflow-wrap:anywhere;-webkit-text-stroke:.45px}
+.choice strong.long{font-size:17px}
+.choice.win{background:#ffe694}
+.choice+.choice.win{background:#ded1ff}
+.primary{justify-content:center;gap:10px;font-size:22px;font-weight:900;border:var(--line);border-radius:18px;box-shadow:3px 5px var(--ink);background:var(--orange);-webkit-text-stroke:.55px}
+#go{width:100%;margin:clamp(18px,2.8svh,26px) 0 12px;height:clamp(56px,7.8svh,74px);letter-spacing:2px}
+#go .icon{width:31px;height:31px}
+.foot{font-size:14px;color:var(--muted);padding:0 2px}
+#mode{font-size:14px;color:var(--ink);font-weight:650;min-height:46px;gap:8px}
+#mode i{display:block;width:40px;height:24px;border:2px solid;border-radius:20px;background:#e4ddcf;padding:2px;transition:background .2s}
+#mode i:before{content:"";display:block;border:2px solid;width:12px;height:12px;background:white;border-radius:50%;transition:transform .2s}
+#mode[aria-checked=true] i{background:var(--gold)}
+#mode[aria-checked=true] i:before{transform:translateX(16px);background:var(--ink)}
+dialog{border:var(--line);box-shadow:5px 6px var(--ink);border-radius:24px;padding:18px 22px 22px;background:var(--ivory);color:inherit;width:min(90%,420px);max-height:86svh;overscroll-behavior:contain}
+dialog::backdrop{background:#281e1490}
+body:has(dialog[open]){overflow:hidden}
+.close{margin-right:-9px}
+label{display:block;margin-top:16px;font-size:15px;font-weight:700}
+input{display:block;width:100%;border:2px solid;border-radius:12px;padding:11px;margin-top:6px;background:#fff;font-size:17px}
+label:first-of-type input{background:#fff3cd}
+label+label input{background:#f1ebff}
+#error{color:#a33219;font-size:14px;min-height:32px;padding:5px 0}
+#reset,#clear{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+form .primary{width:46%;height:50px;font-size:18px;border-radius:14px}
+#entries{overflow:auto;max-height:52svh;margin:14px 0;overflow-wrap:anywhere}
+#entries>p{padding:50px 0;text-align:center}
+#entries article{padding:12px 0;border-bottom:1px dashed #aaa096}
+#entries b{display:flex;align-items:center;gap:8px;font-size:18px}
+#entries svg{width:26px;height:26px;flex:none}
+small,#entries p{color:var(--muted)}
+@media(hover:hover){.round:hover,.choice:hover{background:#fff1bd}.choice+.choice:hover{background:#f0eaff}.primary:hover{background:#ff8157}}
+@media(max-height:740px){
+ header{margin-top:12px}main{padding:14px 0 8px}.stage{width:min(108%,43svh);margin:9px 0 12px}#hint{margin-top:9px}.choice{padding-block:9px;gap:2px}#go{margin:16px 0 7px}
+}
+@media(min-width:760px) and (max-height:620px){
+ main{width:min(94%,900px);display:grid;grid-template-columns:1fr 1fr;column-gap:5%;row-gap:12px}
+ .stage{grid-area:1/1/3/2;width:100%}#initial{width:70%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="apple-mobile-web-app-title" content="随手抛">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.5q3 3.5 0 7M19 5q6 7 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a9 9 0 1 1 .7 6M12 7v5l3.5 2"/></symbol>
+ <symbol id="edit" viewBox="0 0 24 24"><path d="m4 15-1 6 6-1 12-12q1-1-4-5-1-.6-2 .5zM13 6l5 5"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="flip" viewBox="0 0 32 32">
+  <g transform="rotate(-19 16 8)"><rect x="7" y="4" width="18" height="8" rx="4" fill="#ffc52d"/><ellipse cx="16" cy="6" rx="9" ry="3.5" fill="#fff4b7"/></g>
+  <path d="M10 17v5m5-7v13m5-13v6m5-8v4" stroke-width="2.6"/>
+ </symbol>
+ <path id="spark" d="M0-20 Q2-3 15 0 Q2 2 0 20 Q-2 3-15 0 Q-2-3 0-20Z" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="2" cy="2" r="1.2" fill="currentColor"/></pattern>
+ <pattern id="slash" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(36)"><path d="M0 0v6" stroke="currentColor" stroke-width="3"/></pattern>
+ <symbol id="mini" viewBox="0 0 40 40"><g stroke="currentColor" stroke-width="2.6">
+  <circle cx="21" cy="22" r="16.7" fill="currentColor"/><circle cx="19" cy="18.5" r="16.7"/>
+  <path d="M10 20q8 12 18 0" stroke-linecap="round" fill="none"/>
+  <path d="M14 12v4m10-4v4" stroke-width="3.6" stroke-linecap="round"/></g></symbol>
+ <symbol id="other" viewBox="0 0 40 40"><g stroke="currentColor" stroke-width="2.6">
+  <circle cx="21" cy="22" r="16.7" fill="currentColor"/><circle cx="19" cy="18.5" r="16.7"/>
+  <path d="M11 25q8-10 16 0M10 13l6 3m11-3-6 3" stroke-linecap="round" fill="none"/></g></symbol>
+</defs></svg>
+<header>
+ <div class="brand"><svg viewBox="0 0 52 48" aria-hidden="true"><use href="#mini" width="43" height="43" x="0" y="4" fill="var(--gold)" transform="rotate(-17 22 25)"/><use href="#spark" fill="var(--orange)" transform="translate(42 10) scale(.45)"/></svg><svg role="img" aria-label="随手抛" viewBox="0 0 3030 1060" fill="currentColor"><path d="M511 129H966V250H511ZM664 438H858V534H664ZM664 570H858V668H664ZM587 296H871V400H708V808H587ZM808 296H935V696Q935 733 928 756Q921 778 898 791Q876 804 848 807Q820 810 786 810Q783 786 774 756Q765 727 755 705Q767 706 780 706Q792 706 798 706Q808 706 808 694ZM660 34 787 57Q757 192 701 306Q645 419 562 492Q553 479 536 460Q520 442 502 423Q485 404 472 393Q545 334 592 240Q638 146 660 34ZM64 78H271V207H189V986H64ZM248 78H271L289 73L380 125Q369 172 356 225Q342 278 328 328Q315 378 303 418Q341 479 352 533Q362 587 362 633Q362 687 352 721Q341 755 317 774Q305 783 291 788Q277 794 260 797Q238 800 205 800Q204 774 198 740Q192 705 178 679Q187 680 194 680Q200 681 206 681Q213 680 219 678Q225 676 229 672Q236 665 239 650Q242 636 242 613Q242 578 232 530Q223 483 189 431Q197 397 206 354Q215 310 224 265Q232 220 238 182Q245 144 248 120ZM334 169 432 117Q459 154 485 200Q511 245 523 279L419 337Q409 303 384 256Q360 208 334 169ZM527 406V804H404V525H346V406ZM458 745Q480 745 500 761Q521 777 552 796Q589 821 636 830Q684 839 743 839Q774 839 816 837Q858 835 902 832Q945 828 979 822Q973 839 966 864Q960 890 956 915Q951 940 950 957Q930 958 904 960Q879 961 850 962Q822 964 794 964Q766 965 742 965Q675 965 627 952Q579 939 538 913Q512 896 490 879Q469 862 455 862Q444 862 430 881Q416 900 402 928Q387 955 376 981L290 852Q332 805 378 775Q424 745 458 745Z M1784 31 1889 152Q1807 172 1714 186Q1621 201 1524 211Q1426 221 1328 227Q1231 233 1139 236Q1136 208 1125 170Q1114 132 1103 108Q1194 105 1288 98Q1381 92 1470 82Q1560 72 1640 60Q1720 47 1784 31ZM1117 316H1914V455H1117ZM1047 548H1975V690H1047ZM1436 192H1588V820Q1588 881 1572 912Q1556 943 1515 960Q1475 976 1417 981Q1359 986 1284 985Q1280 964 1270 938Q1260 912 1248 886Q1236 860 1225 841Q1260 842 1296 843Q1333 844 1362 844Q1392 844 1404 844Q1421 844 1428 838Q1436 832 1436 817Z M2714 36H2827Q2827 174 2824 290Q2821 407 2811 504Q2801 602 2780 680Q2758 757 2719 817Q2706 797 2682 770Q2657 744 2637 731Q2668 679 2684 612Q2700 544 2706 458Q2712 373 2713 268Q2714 163 2714 36ZM2335 272H2574V403H2335ZM2667 211H2888V338H2667ZM2525 272H2648V801Q2648 837 2658 846Q2667 855 2701 855Q2709 855 2728 855Q2746 855 2768 855Q2790 855 2809 855Q2828 855 2837 855Q2856 855 2866 848Q2876 842 2881 824Q2886 806 2888 772Q2908 785 2940 798Q2973 812 2999 817Q2992 873 2976 906Q2959 939 2929 953Q2899 967 2849 967Q2840 967 2824 967Q2807 967 2787 967Q2767 967 2746 967Q2726 967 2710 967Q2693 967 2685 967Q2624 967 2589 953Q2554 939 2540 903Q2525 867 2525 802ZM2855 211H2965Q2965 211 2965 229Q2965 247 2965 258Q2964 380 2962 466Q2960 552 2957 608Q2954 663 2949 694Q2944 726 2936 739Q2923 759 2909 768Q2895 777 2876 781Q2860 785 2838 786Q2817 787 2792 786Q2791 762 2784 731Q2776 700 2764 678Q2780 680 2792 680Q2804 681 2814 681Q2822 681 2828 678Q2833 675 2838 666Q2842 658 2845 632Q2848 607 2850 558Q2851 508 2852 429Q2854 350 2855 234ZM2380 51H2504Q2504 227 2502 372Q2499 516 2486 632Q2472 747 2439 834Q2406 922 2344 985Q2336 971 2321 952Q2306 934 2289 918Q2272 902 2258 894Q2310 838 2336 761Q2362 684 2371 582Q2380 479 2380 348Q2380 216 2380 51ZM2035 524Q2092 513 2170 494Q2247 475 2326 456L2345 586Q2275 606 2202 626Q2128 646 2065 663ZM2054 218H2320V351H2054ZM2130 35H2258V846Q2258 888 2250 914Q2243 939 2220 954Q2198 970 2168 974Q2137 979 2096 979Q2094 954 2084 919Q2074 884 2063 859Q2080 860 2096 860Q2111 860 2117 860Q2130 860 2130 846Z"/></svg></div>
+ <nav aria-label="工具">
+ <button class="round" id="audio" aria-label="音效" title="音效" aria-pressed="true"><svg class="icon"><use href="#sound"/></svg></button>
+ <button class="round" id="log" aria-label="抛掷记录" title="抛掷记录"><svg class="icon"><use href="#clock"/></svg></button>
+ </nav>
+</header>
+<main>
+ <section class="heading" aria-live="polite" aria-atomic="true">
+  <h1><span id="initial"><svg role="img" aria-label="纠结？抛一下！" viewBox="0 0 6690 1060" fill="currentColor"><path d="M760 52H912V984H760ZM488 830 472 696 530 649 802 583Q809 614 820 650Q830 685 839 708Q758 730 702 747Q646 764 609 776Q572 789 549 798Q526 808 512 816Q498 823 488 830ZM75 728Q72 714 64 688Q55 663 46 636Q36 608 27 589Q50 584 70 568Q90 553 118 526Q133 513 160 483Q186 453 218 411Q251 369 284 320Q316 271 343 220L470 306Q409 402 328 494Q248 585 166 655V659Q166 659 152 666Q139 673 120 684Q102 695 88 707Q75 719 75 728ZM75 728 66 610 131 565 427 525Q426 554 428 592Q429 630 433 654Q330 670 266 682Q201 693 164 701Q127 709 108 716Q88 722 75 728ZM66 482Q62 467 54 442Q45 417 36 390Q26 362 17 343Q35 338 50 324Q65 310 81 287Q90 276 105 250Q120 225 138 190Q157 155 175 114Q193 74 207 32L353 92Q328 148 295 205Q262 262 225 314Q188 365 152 406V410Q152 410 139 418Q126 425 109 436Q92 448 79 460Q66 472 66 482ZM66 482 62 378 123 339 336 325Q330 353 326 388Q321 422 320 445Q250 451 204 456Q159 461 132 466Q105 470 90 474Q75 477 66 482ZM25 809Q75 802 138 791Q202 780 272 767Q343 754 412 741L424 876Q328 898 229 919Q130 940 49 958ZM488 830Q482 814 469 793Q456 772 441 752Q426 732 414 720Q429 710 446 692Q462 675 474 652Q485 628 485 600V130H635V674Q635 674 620 685Q605 696 584 714Q562 731 540 752Q518 773 503 794Q488 814 488 830Z M1077 728Q1074 714 1066 689Q1057 664 1048 636Q1038 609 1029 590Q1052 585 1071 570Q1090 554 1116 527Q1130 514 1155 484Q1180 453 1210 412Q1240 370 1270 321Q1301 272 1326 221L1454 305Q1397 400 1321 492Q1245 584 1167 655V658Q1167 658 1154 666Q1140 673 1122 684Q1104 695 1090 707Q1077 719 1077 728ZM1077 728 1068 611 1131 567 1420 525Q1419 554 1422 591Q1424 628 1428 651Q1327 669 1264 681Q1200 693 1164 701Q1128 709 1108 716Q1089 722 1077 728ZM1068 476Q1064 461 1056 436Q1047 410 1037 382Q1027 355 1018 335Q1036 330 1051 316Q1066 302 1082 280Q1090 269 1105 244Q1120 219 1138 185Q1156 151 1174 111Q1191 71 1204 30L1354 91Q1329 146 1296 202Q1263 257 1226 308Q1190 359 1155 399V403Q1155 403 1142 410Q1129 418 1112 430Q1094 441 1081 454Q1068 466 1068 476ZM1068 476 1064 373 1124 333 1338 320Q1332 347 1328 382Q1323 416 1322 439Q1252 445 1206 450Q1161 455 1134 460Q1107 464 1092 468Q1077 471 1068 476ZM1030 805Q1082 798 1148 788Q1213 777 1286 764Q1359 752 1430 739L1442 875Q1342 897 1240 917Q1137 937 1053 954ZM1423 151H1973V291H1423ZM1450 375H1946V513H1450ZM1552 811H1854V941H1552ZM1622 34H1775V444H1622ZM1473 570H1931V980H1782V700H1615V984H1473Z M2182 624Q2178 585 2186 555Q2195 525 2212 502Q2228 478 2248 459Q2267 440 2285 422Q2303 404 2314 386Q2326 367 2326 344Q2326 320 2316 304Q2307 289 2291 282Q2275 274 2253 274Q2195 274 2150 326L2052 236Q2079 203 2114 180Q2148 156 2188 143Q2229 130 2274 130Q2337 130 2387 151Q2437 172 2466 216Q2496 260 2496 328Q2496 365 2484 392Q2472 420 2453 441Q2434 462 2414 481Q2393 500 2375 520Q2357 540 2346 565Q2336 590 2338 624ZM2260 902Q2215 902 2186 873Q2158 844 2158 800Q2158 756 2187 728Q2216 700 2260 700Q2304 700 2333 728Q2362 756 2362 800Q2362 844 2333 873Q2304 902 2260 902Z M3724 36H3837Q3837 174 3834 290Q3831 407 3821 504Q3811 602 3790 680Q3768 757 3729 817Q3716 797 3692 770Q3667 744 3647 731Q3678 679 3694 612Q3710 544 3716 458Q3722 373 3723 268Q3724 163 3724 36ZM3345 272H3584V403H3345ZM3677 211H3898V338H3677ZM3535 272H3658V801Q3658 837 3668 846Q3677 855 3711 855Q3719 855 3738 855Q3756 855 3778 855Q3800 855 3819 855Q3838 855 3847 855Q3866 855 3876 848Q3886 842 3891 824Q3896 806 3898 772Q3918 785 3950 798Q3983 812 4009 817Q4002 873 3986 906Q3969 939 3939 953Q3909 967 3859 967Q3850 967 3834 967Q3817 967 3797 967Q3777 967 3756 967Q3736 967 3720 967Q3703 967 3695 967Q3634 967 3599 953Q3564 939 3550 903Q3535 867 3535 802ZM3865 211H3975Q3975 211 3975 229Q3975 247 3975 258Q3974 380 3972 466Q3970 552 3967 608Q3964 663 3959 694Q3954 726 3946 739Q3933 759 3919 768Q3905 777 3886 781Q3870 785 3848 786Q3827 787 3802 786Q3801 762 3794 731Q3786 700 3774 678Q3790 680 3802 680Q3814 681 3824 681Q3832 681 3838 678Q3843 675 3848 666Q3852 658 3855 632Q3858 607 3860 558Q3861 508 3862 429Q3864 350 3865 234ZM3390 51H3514Q3514 227 3512 372Q3509 516 3496 632Q3482 747 3449 834Q3416 922 3354 985Q3346 971 3331 952Q3316 934 3299 918Q3282 902 3268 894Q3320 838 3346 761Q3372 684 3381 582Q3390 479 3390 348Q3390 216 3390 51ZM3045 524Q3102 513 3180 494Q3257 475 3336 456L3355 586Q3285 606 3212 626Q3138 646 3075 663ZM3064 218H3330V351H3064ZM3140 35H3268V846Q3268 888 3260 914Q3253 939 3230 954Q3208 970 3178 974Q3147 979 3106 979Q3104 954 3094 919Q3084 884 3073 859Q3090 860 3106 860Q3121 860 3127 860Q3140 860 3140 846Z M4075 421H5007V580H4075Z M5100 108H6001V255H5100ZM5450 244H5607V982H5450ZM5532 490 5632 373Q5671 392 5717 417Q5763 442 5810 469Q5856 496 5897 522Q5938 549 5966 573L5857 707Q5832 683 5794 654Q5755 626 5710 597Q5665 568 5619 540Q5573 512 5532 490Z M6248 624 6218 308 6212 142H6408L6402 308L6372 624ZM6310 902Q6265 902 6236 873Q6208 844 6208 800Q6208 756 6237 728Q6266 700 6310 700Q6354 700 6383 728Q6412 756 6412 800Q6412 844 6383 873Q6354 902 6310 902Z"/></svg>
+   <svg class="underline" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 14Q76-1 195 9Q95 9 46 18Q93 6 4 14Z" fill="var(--orange)" stroke="var(--orange)" stroke-width="4" stroke-linejoin="round"/></svg>
+  </span><span id="answer" hidden></span></h1>
+  <p id="hint">心里想好问题，剩下的交给硬币</p>
+ </section>
+ <button class="stage" id="toss" aria-label="抛硬币">
+  <svg class="scene" viewBox="0 0 400 314" aria-hidden="true">
+   <ellipse cx="203" cy="289" rx="78" ry="9" fill="url(#slash)" stroke="currentColor" stroke-width="2" id="shade"/>
+   <use href="#spark" transform="translate(51 121) rotate(8) scale(1.05)" fill="var(--gold)"/>
+   <use href="#spark" transform="translate(66 79) scale(.56)" fill="currentColor"/>
+   <use href="#spark" transform="translate(336 207) rotate(8) scale(1.22)" fill="var(--violet)"/>
+   <use href="#spark" transform="translate(365 180) scale(.55)" fill="currentColor"/>
+   <use href="#spark" transform="translate(86 251) scale(.64)" fill="var(--orange)"/>
+   <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M95 206C-8 229 22 155 60 188C91 215 11 255 35 280" stroke-width="2.7" stroke-dasharray="6 7"/>
+    <path d="M326 137Q357 119 350 68" stroke-width="3" stroke-dasharray="7 7"/>
+    <path d="M338 81L350 60L361 81" stroke-width="4"/>
+    <path d="M93 55 74 40m34 1-9-25m24 15 1-12M294 234l18 9m-33 4 12 16" stroke-width="5"/>
+   </g>
+  </svg>
+  <span id="float"><span id="coin" aria-hidden="true"></span></span>
+ </button>
+ <div class="controls">
+  <div class="choices">
+   <button class="choice" data-i="0"><span><svg><use href="#mini"/></svg>正面<svg class="icon"><use href="#edit"/></svg></span><strong>是</strong></button>
+   <button class="choice" data-i="1"><span><svg><use href="#other"/></svg>反面<svg class="icon"><use href="#edit"/></svg></span><strong>否</strong></button>
+  </div>
+  <button id="go" class="primary"><svg class="icon"><use href="#flip"/></svg><span>抛硬币</span></button>
+  <div class="foot"><span>也可以上滑硬币</span><button id="mode" role="switch" aria-checked="false">三局两胜<i></i></button></div>
+ </div>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+ <form id="form">
+  <div class="row"><h2 id="editTitle">设置选项</h2><button class="close" type="button" aria-label="关闭"><svg class="icon"><use href="#x"/></svg></button></div>
+  <label>正面<input maxlength="24" id="a" required autocomplete="off" enterkeyhint="next"></label>
+  <label>反面<input maxlength="24" id="b" required autocomplete="off" enterkeyhint="done"></label>
+  <p id="error" role="alert"></p>
+  <div class="row"><button type="button" id="reset">恢复「是 / 否」</button><button class="primary">保存</button></div>
+ </form>
+</dialog>
+<dialog id="history" aria-labelledby="logTitle">
+ <div class="row"><h2 id="logTitle">抛掷记录</h2><button class="close" aria-label="关闭"><svg class="icon"><use href="#x"/></svg></button></div>
+ <div id="entries"></div>
+ <div class="row"><small id="storage"></small><button id="clear">清空记录</button></div>
+</dialog>
+<script>'use strict';
+const $=s=>document.querySelector(s);
+const choices=[...document.querySelectorAll('.choice')];
+const defaults=['是','否'];
+const sides=['正面','反面'];
+const settingsKey='suishoupao-v1';
+let state={labels:defaults,best:false,sound:true,history:[]};
+let persistent=true, busy=false, side=0, ctx;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+try{
+  const data=JSON.parse(localStorage.getItem(settingsKey));
+  if(data && data.labels?.length===2 && Array.isArray(data.history)) state=data;
+}catch{persistent=false}
+function save(){
+  try{localStorage.setItem(settingsKey,JSON.stringify(state))}
+  catch{persistent=false}
+}
+function face(tail){
+  const [base,edge,light,inner]=tail?['#b99cff','#8563dd','#ede4ff','#cbb6ff']:['#ffce28','#f19022','#fff7b7','#ffdb43'];
+  let ridges='';
+  for(let deg=-30;deg<142;deg+=7){
+    const rad=deg*Math.PI/180;
+    const x=121+109*Math.cos(rad),y=120+109*Math.sin(rad);
+    ridges+='<path d="M'+x+' '+y+'l10 14"/>';
+  }
+  const expression=tail?
+    '<path d="M73 94l27 13-27 7M167 94l-27 13 27 7M79 159q41-47 82 0" fill="none" stroke-width="10"/>':
+    '<g fill="currentColor" stroke="none"><ellipse cx="96" cy="103" rx="10.5" ry="23"/><ellipse cx="147" cy="103" rx="10.5" ry="23"/></g><path d="M68 133C85 186 151 192 175 133" fill="none" stroke-width="9"/><path d="M60 139q2-10 15-10m92 0q13 0 15 11" fill="none" stroke-width="5.5"/>';
+  return `<svg class="face ${tail?'tail':''}" viewBox="0 0 260 260">
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5">
+    <circle cx="131" cy="134" r="110" fill="${edge}"/>
+    <g stroke-width="2.7">${ridges}</g>
+    <circle cx="121" cy="120" r="110" fill="${base}"/>
+    <path d="M19 123A102 102 0 0 1 145 21Q42 17 19 123" stroke="none" fill="${light}"/>
+    <path d="M32 67L67 32Q80 24 105 18L18 105Q23 80 32 67M19 117L117 18L131 18L18 131Z" fill="${light}" stroke="none"/>
+    <circle cx="121" cy="120" r="89" stroke-width="3.6" fill="${edge}"/>
+    <circle cx="124" cy="124" r="83" stroke="none" fill="${inner}"/>
+    <path d="M55 178Q174 236 207 101A87 87 0 0 1 55 178" fill="url(#dots)" opacity=".32" stroke="none"/>
+    <path d="M192 51q20 19 24 43M217 105l1 5M45 179q8 11 19 18" stroke="${light}" fill="none" stroke-width="5"/>
+    <g transform="rotate(-12 121 120)">
+     <g fill="#ff875d" stroke="none"><ellipse cx="68" cy="121" rx="13" ry="7"/><ellipse cx="176" cy="121" rx="13" ry="7"/></g>
+     ${expression}
+    </g>
+    <use href="#spark" transform="translate(191 51) scale(.92)" fill="white"/>
+  </g></svg>`;
+}
+$('#coin').innerHTML=face(false)+face(true);
+function render(){
+  choices.forEach((c,i)=>{
+    const label=state.labels[i], strong=c.querySelector('strong');
+    strong.textContent=label;
+    strong.classList.toggle('long',label.length>5);
+    c.setAttribute('aria-label','编辑'+sides[i]+'选项，当前为'+label);
+  });
+  $('#mode').setAttribute('aria-checked',state.best);
+  $('#audio').setAttribute('aria-pressed',state.sound);
+  $('#audio use').setAttribute('href',state.sound?'#sound':'#mute');
+}
+function startScreen(){
+  $('#initial').hidden=false;
+  $('#answer').hidden=true;
+  $('#hint').textContent=state.best?'自动连抛，先赢两次的选项胜出':'心里想好问题，剩下的交给硬币';
+  $('#go span').textContent=state.best?'开始三局两胜':'抛硬币';
+  choices.forEach(c=>c.classList.remove('win'));
+  side=0;
+  $('#coin').style.transform='rotateX(0deg)';
+}
+function initAudio(){
+  if(!state.sound)return;
+  try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{})}catch{}
+}
+function tone(freq,length,delay=0,end=freq){
+  if(!state.sound||!ctx)return;
+  const t=ctx.currentTime+delay, osc=ctx.createOscillator(), vol=ctx.createGain();
+  osc.frequency.value=freq;
+  osc.frequency.exponentialRampToValueAtTime(end,t+length);
+  vol.gain.setValueAtTime(.0001,t);
+  vol.gain.exponentialRampToValueAtTime(.085,t+.009);
+  vol.gain.exponentialRampToValueAtTime(.0001,t+length);
+  osc.connect(vol).connect(ctx.destination);
+  osc.start(t);osc.stop(t+length);
+}
+const delay=t=>new Promise(resolve=>setTimeout(resolve,t));
+async function flip(next){
+  const coin=$('#coin'), from=side*180, to=next*180+1080;
+  const duration=state.best?920:1260;
+  tone(500,.19,0,1400);
+  if(!reduced.matches&&coin.animate){
+    const opts={duration,easing:'linear'};
+    $('#shade').animate([{transform:'scaleX(1)'},{transform:'scaleX(.38)',opacity:.35,offset:.42},{transform:'scaleX(1.07)',offset:.86},{transform:'scaleX(1)'}],opts);
+    const frames=[[0,0,0,1,from],[.07,3,0,.94,from],[.43,-22,9,1.07,(to+from)*.5],[.84,3,-4,1,to-14],[.92,-3,1,1,to+9],[1,0,0,1,to]];
+    const motion=coin.animate(frames.map(([offset,y,tilt,size,angle])=>({
+      offset,transform:'translateY('+y+'%) rotateZ('+tilt+'deg) scale('+size+') rotateX('+angle+'deg)',
+      easing:offset===.07?'cubic-bezier(.26,.55,.55,.95)':offset===.43?'ease-in':'ease-out'
+    })),opts);
+    await motion.finished.catch(()=>{});
+  }else await delay(200);
+  side=next;
+  coin.style.transform='rotateX('+(side*180)+'deg)';
+  if(!reduced.matches){
+    for(const star of document.querySelectorAll('.scene use')){
+      star.animate([{opacity:.15},{opacity:1},{opacity:.4},{opacity:1}],{duration:480});
+    }
+  }
+  tone(1046,.25);tone(1568,.27,.06);
+}
+function showAnswer(text,hint){
+  $('#initial').hidden=true;
+  $('#answer').hidden=false;
+  $('#answer').textContent=text;
+  $('#answer').classList.toggle('long',text.length>8);
+  $('#hint').textContent=hint;
+}
+async function toss(){
+  if(busy||$('dialog[open]'))return;
+  busy=true;
+  initAudio();
+  const locks=[...choices,$('#mode'),$('#go'),$('#toss'),$('#log')];
+  locks.forEach(b=>b.disabled=true);
+  const score=[0,0], rounds=[];
+  try{
+    const target=state.best?2:1;
+    while(Math.max(...score)<target){
+      choices.forEach(c=>c.classList.remove('win'));
+      $('#go span').textContent=state.best?'第 '+(rounds.length+1)+' 局':'抛掷中…';
+      $('#initial').hidden=false;
+      $('#answer').hidden=true;
+      $('#hint').textContent=state.best?'正面 '+score[0]+' ∶ '+score[1]+' 反面':'你希望它落在哪一面？';
+      const next=crypto.getRandomValues(new Uint8Array(1))[0]&1;
+      await flip(next);
+      rounds.push(side);
+      score[side]++;
+      choices[side].classList.add('win');
+      const detail=state.best?'正面 '+score[0]+' ∶ '+score[1]+' 反面':sides[side]+'朝上';
+      showAnswer(state.labels[side],detail);
+      if(score[side]<target)await delay(720);
+    }
+    state.history.unshift({time:Date.now(),labels:[...state.labels],rounds});
+    state.history.length=Math.min(30,state.history.length);
+    save();
+  }finally{
+    locks.forEach(b=>b.disabled=false);
+    $('#go span').textContent=state.best?'再来一轮':'再抛一次';
+    busy=false;
+  }
+}
+$('#go').onclick=$('#toss').onclick=toss;
+let touchY;
+$('#toss').addEventListener('touchstart',e=>{touchY=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+$('#toss').addEventListener('touchend',e=>{
+  if(touchY!=null&&touchY-e.changedTouches[0].clientY>32)toss();
+  touchY=null;
+},{passive:true});
+$('#mode').onclick=()=>{state.best=!state.best;render();startScreen();save()};
+$('#audio').onclick=()=>{state.sound=!state.sound;render();save();initAudio();tone(880,.2)};
+const editor=$('#editor'), fields=[$('#a'),$('#b')];
+function fill(labels){
+  fields.forEach((f,i)=>f.value=labels[i]);
+  $('#error').textContent='';
+}
+choices.forEach((c,i)=>c.onclick=()=>{
+  fill(state.labels);
+  editor.showModal();
+  fields[i].focus();fields[i].select();
+});
+$('#reset').onclick=()=>fill(defaults);
+$('#a').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#b').select()}
+};
+$('#form').onsubmit=e=>{
+  e.preventDefault();
+  const labels=fields.map(f=>f.value.trim());
+  if(!labels.every(Boolean)||labels[0]===labels[1]){
+    $('#error').textContent='请填写两个不同的选项';
+    fields[labels[0]?1:0].focus();return;
+  }
+  state.labels=labels;
+  save();render();startScreen();editor.close();
+};
+document.querySelectorAll('dialog').forEach(d=>{
+  d.querySelector('.close').onclick=()=>d.close();
+  d.onclick=e=>{
+    const r=d.getBoundingClientRect();
+    if(e.target===d && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
+  };
+});
+const clearButton=$('#clear');
+function logView(){
+  const entries=$('#entries');
+  entries.replaceChildren();
+  clearButton.hidden=!state.history.length;
+  clearButton.textContent='清空记录';
+  $('#storage').textContent=persistent?'本机保留最近 30 次':'仅本次打开期间保留';
+  if(!state.history.length) entries.innerHTML='<p>还没有记录，去抛一次吧！</p>';
+  for(const item of state.history){
+    const i=item.rounds.at(-1), row=document.createElement('article');
+    const date=new Date(item.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    row.innerHTML='<b><svg fill="'+(i?'var(--violet)':'var(--gold)')+'"><use href="'+(i?'#other':'#mini')+'"/></svg></b><small></small>';
+    row.firstChild.append(item.labels[i]);
+    row.lastChild.textContent=date+' · '+item.rounds.map(n=>sides[n]).join(' / ')+' · 另一项为「'+item.labels[1-i]+'」';
+    entries.append(row);
+  }
+  entries.scrollTop=0;
+}
+$('#log').onclick=()=>{logView();$('#history').showModal()};
+clearButton.onclick=()=>{
+  if(clearButton.textContent==='确认清空'){state.history=[];save();logView()}
+  else clearButton.textContent='确认清空';
+};
+render();startScreen();
+
+</script><script>
+if ('serviceWorker' in navigator && location.protocol!=='file:') {
+  navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('离线缓存未启用',e));
+}
+</script></body>
+</html>
+
